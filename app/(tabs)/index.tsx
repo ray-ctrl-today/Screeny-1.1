@@ -1,75 +1,153 @@
-import { Image } from 'expo-image';
-import { Platform, StyleSheet } from 'react-native';
 
-import { HelloWave } from '@/components/HelloWave';
-import ParallaxScrollView from '@/components/ParallaxScrollView';
+import { Platform, StyleSheet, FlatList, TouchableOpacity } from 'react-native';
 import { ThemedText } from '@/components/ThemedText';
 import { ThemedView } from '@/components/ThemedView';
+import { useFonts } from 'expo-font';
+import { FontAwesome } from '@expo/vector-icons';
+
+const categories = [
+  { id: '1', title: 'To Be Read', items: 0, emoji: '📖' },
+  { id: '2', title: 'To Be Watched', items: 0, emoji: '🎬' },
+  { id: '3', title: 'To Buy', items: 0, emoji: '🛒' },
+  { id: '4', title: 'Recipes', items: 0, emoji: '📝' },
+];
 
 export default function HomeScreen() {
+  const [fontsLoaded] = useFonts({
+    'Baskerville': require('@/assets/fonts/SpaceMono-Regular.ttf'),
+  });
+
+  if (!fontsLoaded) {
+    return null;
+  }
+
   return (
-    <ParallaxScrollView
-      headerBackgroundColor={{ light: '#A1CEDC', dark: '#1D3D47' }}
-      headerImage={
-        <Image
-          source={require('@/assets/images/partial-react-logo.png')}
-          style={styles.reactLogo}
-        />
-      }>
+    <ThemedView style={styles.container}>
+      <ThemedView style={styles.header}>
+        <ThemedText style={styles.headerTitle} type="title">Screeny</ThemedText>
+        <FontAwesome name="cog" size={24} color="#495867" />
+      </ThemedView>
       <ThemedView style={styles.titleContainer}>
-        <ThemedText type="title">Welcome!</ThemedText>
-        <HelloWave />
+        <ThemedText type="title" style={styles.title}>Your Categories</ThemedText>
+        <TouchableOpacity style={styles.addButton}>
+          <ThemedText style={styles.addButtonText}>+ Add</ThemedText>
+        </TouchableOpacity>
       </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 1: Try it</ThemedText>
-        <ThemedText>
-          Edit <ThemedText type="defaultSemiBold">app/(tabs)/index.tsx</ThemedText> to see changes.
-          Press{' '}
-          <ThemedText type="defaultSemiBold">
-            {Platform.select({
-              ios: 'cmd + d',
-              android: 'cmd + m',
-              web: 'F12',
-            })}
-          </ThemedText>{' '}
-          to open developer tools.
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 2: Explore</ThemedText>
-        <ThemedText>
-          {`Tap the Explore tab to learn more about what's included in this starter app.`}
-        </ThemedText>
-      </ThemedView>
-      <ThemedView style={styles.stepContainer}>
-        <ThemedText type="subtitle">Step 3: Get a fresh start</ThemedText>
-        <ThemedText>
-          {`When you're ready, run `}
-          <ThemedText type="defaultSemiBold">npm run reset-project</ThemedText> to get a fresh{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> directory. This will move the current{' '}
-          <ThemedText type="defaultSemiBold">app</ThemedText> to{' '}
-          <ThemedText type="defaultSemiBold">app-example</ThemedText>.
-        </ThemedText>
-      </ThemedView>
-    </ParallaxScrollView>
+      <FlatList
+        data={categories}
+        keyExtractor={(item) => item.id}
+        renderItem={({ item }) => (
+          <ThemedView style={styles.categoryContainer}>
+            <ThemedText style={styles.categoryEmoji}>{item.emoji}</ThemedText>
+            <ThemedView style={styles.categoryTextContainer}>
+              <ThemedText style={styles.categoryTitle}>{item.title}</ThemedText>
+              <ThemedText style={styles.categoryItems}>{item.items} items</ThemedText>
+            </ThemedView>
+            <FontAwesome name="ellipsis-h" size={24} color="#495867" />
+          </ThemedView>
+        )}
+      />
+      <TouchableOpacity style={styles.uploadButton}>
+        <FontAwesome name="upload" size={24} color="#F7F7FF" />
+      </TouchableOpacity>
+    </ThemedView>
   );
 }
 
 const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: '#F7F7FF',
+  },
+  header: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingHorizontal: 20,
+    paddingTop: 50,
+    paddingBottom: 10,
+  },
+  headerTitle: {
+    fontFamily: 'Baskerville',
+    fontSize: 24,
+    color: '#495867',
+  },
   titleContainer: {
     flexDirection: 'row',
+    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
+    paddingHorizontal: 20,
+    marginTop: 20,
   },
-  stepContainer: {
-    gap: 8,
-    marginBottom: 8,
+  title: {
+    fontFamily: 'Baskerville',
+    fontSize: 32,
+    color: '#495867',
   },
-  reactLogo: {
-    height: 178,
-    width: 290,
-    bottom: 0,
-    left: 0,
+  addButton: {
+    backgroundColor: '#FE5F55',
+    paddingHorizontal: 20,
+    paddingVertical: 10,
+    borderRadius: 5,
+  },
+  addButtonText: {
+    color: '#F7F7FF',
+    fontFamily: 'Baskerville',
+    fontSize: 18,
+  },
+  categoryContainer: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    padding: 20,
+    marginHorizontal: 20,
+    marginVertical: 10,
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.1,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  categoryEmoji: {
+    fontSize: 30,
+  },
+  categoryTextContainer: {
+    flex: 1,
+    marginLeft: 20,
+  },
+  categoryTitle: {
+    fontFamily: 'Baskerville',
+    fontSize: 20,
+    color: '#495867',
+  },
+  categoryItems: {
+    fontFamily: 'Baskerville',
+    fontSize: 16,
+    color: '#577399',
+  },
+  uploadButton: {
     position: 'absolute',
+    bottom: 40,
+    right: 40,
+    backgroundColor: '#FE5F55',
+    width: 60,
+    height: 60,
+    borderRadius: 30,
+    justifyContent: 'center',
+    alignItems: 'center',
+    shadowColor: '#000',
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
   },
 });
+
+
